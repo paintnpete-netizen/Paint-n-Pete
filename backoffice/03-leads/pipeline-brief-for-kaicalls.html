@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Paint'n Pete booking pipeline — brief for KaiCalls</title>
+  <style>
+    @page { size: letter; margin: 0.7in 0.75in; }
+    * { box-sizing: border-box; }
+    body {
+      font: 10.5pt/1.42 "Palatino Linotype", Palatino, "Times New Roman", serif;
+      color: #1a1a1a;
+      margin: 0;
+    }
+    h1 { font-size: 1.45rem; margin: 0 0 0.15rem; letter-spacing: -0.02em; }
+    .sub { color: #444; margin: 0 0 0.85rem; font-size: 0.88rem; }
+    .meta { width: 100%; border-collapse: collapse; margin: 0 0 0.9rem; font-size: 0.88rem; }
+    .meta th, .meta td { text-align: left; padding: 0.18rem 0.35rem 0.18rem 0; border: 0; vertical-align: top; }
+    .meta th { width: 5.2rem; color: #555; font-weight: 600; }
+    h2 { font-size: 1.02rem; margin: 1.05rem 0 0.4rem; page-break-after: avoid; }
+    h3 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; page-break-after: avoid; }
+    p, li { margin: 0 0 0.45rem; }
+    ul, ol { margin: 0 0 0.55rem; padding-left: 1.2rem; }
+    blockquote {
+      margin: 0.4rem 0 0.7rem;
+      padding: 0.35rem 0.7rem;
+      border-left: 3px solid #222;
+      color: #222;
+      font-style: italic;
+    }
+    table.data { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0.75rem; font-size: 0.8rem; page-break-inside: avoid; }
+    table.data th, table.data td { text-align: left; padding: 0.28rem 0.32rem; border-bottom: 1px solid #ccc; vertical-align: top; }
+    table.data th { font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: #555; }
+    pre {
+      font: 8pt/1.35 "SF Mono", Menlo, Consolas, monospace;
+      background: #f4f4f4;
+      padding: 0.55rem 0.65rem;
+      margin: 0.4rem 0 0.7rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      page-break-inside: avoid;
+    }
+    code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+    .end { margin-top: 1.1rem; }
+    a { color: #1a1a1a; }
+  </style>
+</head>
+<body>
+  <h1>Paint'n Pete booking pipeline — brief for KaiCalls</h1>
+  <p class="sub">Prepared for the KaiCalls owner / product team so Kai can sit inside the live estimate chain instead of beside it.</p>
+  <table class="meta">
+    <tr><th>For</th><td>KaiCalls (Kai) owner / product</td></tr>
+    <tr><th>From</th><td>Noah Kanwal, Paint'n Pete (St. Petersburg, FL)</td></tr>
+    <tr><th>Date</th><td>2 November 2026</td></tr>
+    <tr><th>Purpose</th><td>Show how the live estimate pipeline is built, where Kai sits in it, and what we need Kai to do so the phone layer and the website calendar stay one chain. The technical map below only matters because of the day-to-day described next.</td></tr>
+  </table>
+  <p>This is the system as it actually runs today, not the original sketch. Kai is the receptionist. The website is the calendar. Google Calendar + a Bookings sheet are the system of record for appointments. Kai should not invent a second booking path on the call.</p>
+
+  <h2>The day-to-day (why this brief exists)</h2>
+  <p><strong>How it is supposed to work.</strong> Someone in Pinellas or Hillsborough picks a time. That time is real. Their phone buzzes with the when and where. Noah’s phone buzzes with who and the address. He drives there. Kai is the receptionist when he cannot pick up — send the booking link, hang up — not a second calendar and not an estimator.</p>
+  <p><strong>What it actually looks like this week.</strong> The calendar looks full and is mostly junk (California, Denver mailboxes, business-sale pitches, Miami). The four people Noah could have driven to after 1 November — April Vaden, Takashi Wickes, Dina, Alexandra Chamberlain — all cancelled. The site told them they were booked and that a confirmation text was coming. The text never came. The email did not even name the appointment. Noah only finds out who is a real local house by going name by name, because the book does not distinguish a Disston Heights address from a Denver mailbox.</p>
+  <p><strong>The failure is not “the form is down.”</strong> A stranger can grab a slot, get promised a confirmation, hear nothing, and drop Paint'n Pete — while Noah still sees their name on Monday at 4:00 and plans the truck around it. That is the operator problem Kai’s SMS API is currently causing, and it is the reason four real estimates walked this week.</p>
+
+  <h2>1. What we hired Kai to do</h2>
+  <p>Paint'n Pete is a one-owner painting company. Noah cannot live on the phone and on a ladder at the same time. Kai answers <strong>727-902-1986</strong> when Noah cannot (overflow to the Kai number <strong>762-316-2584</strong>).</p>
+  <p>Kai’s job on an inbound call is exactly two paths:</p>
+  <table class="data">
+    <thead>
+      <tr><th>Path</th><th>Caller wants</th><th>Kai does</th><th>Kai does not</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>A — Estimate</strong></td>
+        <td>A quote / walkthrough / to get on the calendar</td>
+        <td>Text the booking link to the number they are calling from, say a Paint'n Pete rep will be in touch within 24 hours after they book, hang up</td>
+        <td>Collect name, phone, address, rooms, budget, or a preferred afternoon. Do not create a calendar event. Do not quote a price.</td>
+      </tr>
+      <tr>
+        <td><strong>B — Something else</strong></td>
+        <td>Message, complaint, vendor, existing-job question</td>
+        <td>Take name, callback number, reason. Promise contact within one business day. Hang up</td>
+        <td>Transfer to voicemail. Send the booking link. Ask for a property address. Quote a price.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The live greeting is:</p>
+  <blockquote>Hi, this is Kai with Paintin' Pete. Would you like to schedule an estimate or something else?</blockquote>
+  <p>Spoken name: <strong>Paintin' Pete</strong> (PAYN-tin PEET). Written name: Paint'n Pete. Never “Paint and Pete,” “Peyton Pete,” or “Paint N Pete.”</p>
+  <p>Service area is <strong>Pinellas and Hillsborough Counties only</strong>. Out of area: do not send the link. “I don't want to waste your time — that's outside where we work.”</p>
+  <p>The saved booking link Kai texts is:</p>
+  <p><code>https://www.kaicalls.com/l/ZRWyz1UI</code> → <code>https://www.paintnpete.com/contact</code></p>
+  <p>That page is the only place a time gets reserved.</p>
+
+  <h2>2. The design rule</h2>
+  <p><strong>Kai does not book the appointment. The customer does, on the website, after the call (or instead of a call).</strong></p>
+  <p>That split is intentional:</p>
+  <ul>
+    <li>A phone call is a bad place to collect an address, pick among 30-minute afternoon slots, and get SMS consent in writing.</li>
+    <li>The contact form already has live availability, holds the slot, writes the calendar, and records the lead.</li>
+    <li>If Kai also “books” on the call, we get double-booked slots, missing addresses, and two sources of truth.</li>
+  </ul>
+  <p>So the moment of truth is not “Kai said they are booked.” It is “the contact form claimed a slot.” Until that happens, they are a caller who was handed a link — not an appointment.</p>
+
+  <h2>3. Customer journeys</h2>
+  <h3>3.1 They call (Kai’s path)</h3>
+  <pre>Caller → 727-902-1986
+       → Noah if he can pick up
+       → else 762 / Kai
+
+Kai, estimate path:
+  1. Send “Schedule an Estimate” text (saved link) to caller ID
+  2. Say: link is on the way; once they book, a rep contacts them within 24 hours
+  3. End the call
+     (only ask for a number if there is no caller ID)
+
+Customer:
+  4. Opens paintnpete.com/contact
+  5. Picks an open slot, enters name / phone / email / job address
+  6. Sees “Thank you — you’re booked”</pre>
+
+  <h3>3.2 They never call (website-only)</h3>
+  <p>Same form, no Kai conversation beforehand. This is now the majority of real Pinellas bookings. The pipeline must work for these people too — not only for callers who already got a Kai text.</p>
+
+  <h3>3.3 After they book (not Kai’s job, but Kai is still the SMS pipe)</h3>
+  <pre>Slot is held on Google Calendar + Bookings sheet
+Customer should get:
+  - Confirmation text (from Kai’s 762 line, via SMS API) with a calendar link
+  - Email from noah@paintnpete.com
+Noah should get:
+  - Staff text: name, address, email, callback, date/time
+  - Email: [Paint'n Pete] New lead: {name}
+
+Noah (or a rep) calls to confirm the visit.
+Noah walks the house, writes the estimate.
+When he publishes the estimate, a second Kai SMS goes out:
+  “{First name}, your Paint'n Pete estimate is ready. Claim your client portal…”</pre>
+  <p>Kai’s voice agent is done at step 3 of 3.1. Everything after that still uses Kai as the <strong>SMS sender</strong>, not as the receptionist.</p>
+
+  <h2>4. What “booked” means in our systems</h2>
+  <p>Estimate slots (America/New_York):</p>
+  <ul>
+    <li>Monday–Friday: 3:30, 4:00, 4:30, 5:00, 5:30, 6:00, 6:30 PM</li>
+    <li>Saturday: 10:00 AM–3:30 PM, every 30 minutes</li>
+    <li>Sunday: closed</li>
+    <li>One booking per slot. First claim wins.</li>
+  </ul>
+  <p>When a slot is claimed, three things happen together:</p>
+  <ol>
+    <li><strong>Bookings tab</strong> — date, time, name, phone, email, address, created timestamp</li>
+    <li><strong>Google Calendar</strong> (Noah’s Paint'n Pete calendar) — event titled <code>Estimate — {name}</code>, location = job address, description = phone / email / “Booked from paintnpete.com”, 30 minutes</li>
+    <li><strong>Leads tab</strong> — status <code>consultation booked</code>, source <code>website</code></li>
+  </ol>
+  <p>Taken slots are exposed to the website as JSON (<code>v: 2, taken: [{date, time}, …]</code>) so the form hides times that are already held.</p>
+  <p><strong>Kai should not create these calendar events.</strong> If Kai starts writing Google Calendar, we will double-book against the form.</p>
+
+  <h2>5. Technical pipeline (after Submit)</h2>
+  <p>The contact form does two writes on purpose, in this order:</p>
+
+  <h3>Step 1 — Claim the slot (fast path)</h3>
+  <p>Browser <code>POST /.netlify/functions/slots</code> with date, time, name, phone, email, address.</p>
+  <p>Netlify proxies that to our Google Apps Script web app as <code>{ action: "claim", … }</code>.</p>
+  <p>Apps Script:</p>
+  <ul>
+    <li>Rejects the slot if it is not offered that day, already taken, or blocked on the calendar</li>
+    <li>Appends the Bookings row</li>
+    <li>Creates the Calendar event</li>
+    <li>Immediately calls KaiCalls <code>POST /api/v1/sms/send</code> twice:
+      <ul>
+        <li><strong>Customer confirmation</strong> to the number on the form</li>
+        <li><strong>Staff alert</strong> to 727-902-1986</li>
+      </ul>
+    </li>
+  </ul>
+  <p>We do this on claim so the time is held even if the slower form webhook is delayed. We do not wait for Netlify Forms.</p>
+
+  <h3>Step 2 — Record the lead (form webhook)</h3>
+  <p>The same submit also posts to Netlify Forms. Netlify fires <code>submission-created</code>, which:</p>
+  <ul>
+    <li>Sends the <strong>same two SMS</strong> to KaiCalls (same idempotency keys as step 1, so they should not double-text)</li>
+    <li>Forwards the payload to Apps Script <code>doPost</code></li>
+  </ul>
+  <p>Apps Script then:</p>
+  <ul>
+    <li>Writes the Leads row</li>
+    <li>Sends the customer acknowledgment email</li>
+    <li>Sends Noah the “New lead” email</li>
+    <li>Attempts the same two SMS again (again idempotent)</li>
+  </ul>
+  <pre>paintnpete.com/contact
+        │
+        ├─ POST /slots  ──► Apps Script claim
+        │                      ├─ Bookings row
+        │                      ├─ Google Calendar event
+        │                      ├─ SMS customer  ──► KaiCalls /sms/send
+        │                      └─ SMS staff     ──► KaiCalls /sms/send
+        │
+        └─ Netlify Forms ──► submission-created
+                               ├─ SMS customer  ──► KaiCalls (same Idempotency-Key)
+                               ├─ SMS staff     ──► KaiCalls (same Idempotency-Key)
+                               └─ POST Apps Script doPost
+                                    ├─ Leads row
+                                    ├─ Email customer
+                                    ├─ Email Noah
+                                    └─ SMS again (same keys)</pre>
+  <p>Idempotency keys (so claim + webhook + doPost do not triple-text):</p>
+  <ul>
+    <li>Customer: <code>booking-{YYYY-MM-DD}-{h:mm AM/PM}-{last10 of phone}</code></li>
+    <li>Staff: <code>staff-booking-{same}</code></li>
+  </ul>
+  <p>Agent used as the From for SMS: Kai, <code>4cf219a6-8468-4f2f-b757-217918365ffd</code> (<code>from_agent_id</code>). Business: Paint'n Pete / <code>db4a5647-08ca-4cb9-b9e6-1bd232a02d75</code>.</p>
+
+  <h2>6. Every SMS we send through Kai</h2>
+  <table class="data">
+    <thead>
+      <tr><th>When</th><th>To</th><th>Body (intent)</th><th>Consent we have</th><th>Must send?</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Estimate call</td>
+        <td>Caller ID</td>
+        <td>Saved link: “Schedule an Estimate: https://www.kaicalls.com/l/ZRWyz1UI”</td>
+        <td>They called us</td>
+        <td>Yes — this is Kai’s own send on Path A</td>
+      </tr>
+      <tr>
+        <td>Form submit</td>
+        <td>Customer</td>
+        <td>“Thank you for booking your estimate with Paint'n Pete! A representative will be in touch within one business day… Add to your calendar: {Google Calendar template URL}”</td>
+        <td>Website: they typed their mobile number, submitted the booking form. Hidden field <code>sms_opt_in=yes</code>. On-page copy: “We’ll text a booking confirmation to this number. Reply STOP to opt out.”</td>
+        <td><strong>Yes. This is the appointment.</strong></td>
+      </tr>
+      <tr>
+        <td>Form submit</td>
+        <td>727-902-1986 (Noah)</td>
+        <td>“New estimate booking” + name, address, email, callback, when, calendar URL</td>
+        <td>Internal</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Estimate published to portal</td>
+        <td>Customer</td>
+        <td>“{First}, your Paint'n Pete estimate is ready. Claim your client portal… Questions? Call 727-902-1986.”</td>
+        <td>Same booking consent + they hosted the walkthrough</td>
+        <td>Yes — this is how the quote is delivered</td>
+      </tr>
+      <tr>
+        <td>Escalation (voice)</td>
+        <td>Noah</td>
+        <td>Urgent / complaint / ASAP / price-pushback only</td>
+        <td>Internal</td>
+        <td>Yes, but only those three</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>We are <strong>not</strong> asking Kai to send marketing blasts. These are transactional: you just booked; here is your time; here is your estimate.</p>
+
+  <h2>7. Where the chain breaks today</h2>
+  <p>This is the part we need Kai’s product to fix. Voice answering is not the failure. <strong>First-contact transactional SMS is.</strong></p>
+
+  <h3>7.1 <code>number_opted_out</code> on every website booking confirmation</h3>
+  <p>KaiCalls <code>POST /api/v1/sms/send</code> returns <strong>400</strong>:</p>
+  <pre>{ "error": { "code": "number_opted_out", "message": "No SMS consent on this number." } }</pre>
+  <p>That happens for customers who booked on the website and have <strong>never had a Kai SMS thread</strong>.</p>
+  <p>What actually delivered (KaiCalls message log, checked 2 Nov 2026):</p>
+  <ul>
+    <li>Last successful customer “Thank you for booking…” text: <strong>29 Aug 2026</strong> (Jason Hooper). He had <strong>called Kai first</strong> and already received the Schedule an Estimate link, so a conversation existed.</li>
+    <li>Every later website-only booker: confirmation <strong>never created</strong>. No SMS conversation exists for those numbers.</li>
+    <li>Staff “New estimate booking” texts to <strong>727-902-1986 often do deliver</strong>, because that number already has a thread.</li>
+  </ul>
+  <p>Concrete rejects in Noah’s inbox (<code>[Paint'n Pete] Booking SMS failed (400)</code>):</p>
+  <table class="data">
+    <thead>
+      <tr><th>Booked</th><th>Customer</th><th>KaiCalls result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>16 Sep</td><td>Alexandra Chamberlain</td><td><code>number_opted_out</code>, then <code>409 idempotency_conflict</code> on retry</td></tr>
+      <tr><td>13 Oct</td><td>April Vaden</td><td><code>number_opted_out</code></td></tr>
+      <tr><td>19 Oct</td><td>Takashi Wickes</td><td><code>number_opted_out</code></td></tr>
+      <tr><td>21 Oct</td><td>Dina</td><td><code>number_opted_out</code></td></tr>
+    </tbody>
+  </table>
+  <p>Those four were real Pinellas houses. All four cancelled. The site had told them “you’re booked” and “you’ll get a confirmation text with a calendar link.” They did not. The email they got is a generic “thanks, I’ll come back to you” — it does not even name the date and time (that email copy is on us; we will fix it). The confirmation text is the thing they were promised and did not receive.</p>
+  <p><strong>Kai currently treats “no prior SMS conversation” as “opted out.”</strong> Our form consent does not count. Callers who got the booking-link text can later get the confirmation. Website-only customers cannot. That is the opposite of how a calendar works.</p>
+  <p>Retries of a failed send with the same Idempotency-Key return <strong>409 <code>idempotency_conflict</code></strong>. Our script treats any non-2xx as “SMS failed,” so a retry looks like a second failure even though nothing ever delivered. If the first attempt was a 400, 409 must not be treated as “already sent successfully.”</p>
+
+  <h3>7.2 Quiet hours (<code>tcpa_violation</code>)</h3>
+  <p>KaiCalls rejects outbound SMS outside <strong>8:00 AM–9:00 PM ET</strong> with <code>tcpa_violation</code>. There is no transactional / booking-confirmation bypass.</p>
+  <p>People book at night and on weekends. The slot is held. The confirmation sits on the floor until nobody sends it. We tried a homegrown morning queue and removed it — a contractor should not have to reinvent TCPA exceptions for “you just booked 4:00 PM Tuesday.”</p>
+  <p>Staff alerts to 727 have also been blocked after 9 PM with the same code.</p>
+
+  <h3>7.3 False “no appointment booked” urgents</h3>
+  <p>Kai’s voice path <strong>intentionally does not book</strong>. The appointment happens on the site minutes later. The old escalation rule <em>“Caller wanted an estimate or callback but no appointment was booked”</em> fired URGENT texts even when the client used the link and booked. We asked for that rule to stay <strong>off</strong>. The correct “someone booked” signal is our Apps Script email/SMS to Noah, not a post-call judgment that the calendar is empty.</p>
+  <p>Please keep these staff alerts only:</p>
+  <ol>
+    <li>Caller needs work urgently / tomorrow / this week / ASAP</li>
+    <li>Complaint or problem with work already completed</li>
+    <li>Pushed for a price, did not book, or was unhappy at getting no price</li>
+  </ol>
+  <p>Do not re-add “wanted an estimate but no appointment.”</p>
+
+  <h3>7.4 What still works</h3>
+  <ul>
+    <li>Path A booking-link texts, in-window, to the number they called from</li>
+    <li>Staff booking alerts to 727, in-window, once a thread exists</li>
+    <li>Portal “estimate is ready” texts to numbers that already have a thread (e.g. family tests)</li>
+    <li>Voice two-path receptionist, when the live prompt matches the one in §1</li>
+  </ul>
+
+  <h2>8. What we need from Kai (product)</h2>
+  <p>These are the adjustments that would make Kai fit the pipeline instead of fighting it.</p>
+
+  <h3>Must-have</h3>
+  <ol>
+    <li><strong>Honor website booking consent for the confirmation text.</strong><br />
+      If we <code>POST /api/v1/sms/send</code> with a US mobile, a booking message, and an idempotency key, after that person just submitted our form with SMS opt-in, <strong>send it</strong>. Do not require a prior Kai conversation.<br />
+      Practical options (any one is enough):
+      <ul>
+        <li>a <code>transactional: true</code> or <code>consent: web_form</code> flag on <code>/sms/send</code></li>
+        <li>treat first outbound to a new number as allowed when the agent is sending a booking confirmation / portal invite (STOP still honored)</li>
+        <li>create the conversation from our send instead of refusing it</li>
+      </ul>
+    </li>
+    <li><strong>Transactional SMS 24/7</strong> for booking confirmations and estimate-ready / portal invites. Quiet hours can stay on marketing and AI chatter. “You’re booked Tuesday at 4:00” is not marketing.</li>
+    <li><strong>Idempotency:</strong>
+      <ul>
+        <li>Same key + original request <strong>accepted</strong> → 200 (or 200 with <code>duplicate: true</code>)</li>
+        <li>Same key + original request <strong>rejected</strong> (<code>number_opted_out</code>, <code>tcpa_violation</code>) → do not return 409 that our script might misread as success, and do not lock us out of a later successful send if consent is later granted</li>
+      </ul>
+      Today a 400 is stored under the key, then claim + webhook + doPost all get 409 and we still have no text on the customer’s phone.
+    </li>
+    <li><strong>Leave calendar booking to us.</strong> Do not have Kai create Google Calendar events for estimates. The contact form is the only writer.</li>
+  </ol>
+
+  <h3>Should-have</h3>
+  <ol start="5">
+    <li><strong>Close the loop on Path A leads.</strong> When we successfully claim a slot for a number Kai already texted, we have no way to tell Kai “this caller booked.” A small inbound webhook or API we can call (<code>lead booked</code>, phone, datetime, address) would stop Kai from treating them as an open quote request. Until then, please do not nag Noah that the quote is unbooked if the only thing Kai did was send the link.</li>
+    <li><strong>Keep Path A as link-only.</strong> Do not put intake back on the estimate call. Name, phone, address, and slot live on the form. If Kai starts interviewing again, people abandon the call and never reach the calendar.</li>
+    <li><strong>Keep pronunciation and no-price rules.</strong> No ballpark. No contractor-license number. Out-of-area decline without sending the link.</li>
+  </ol>
+
+  <h3>Nice-to-have</h3>
+  <ol start="8">
+    <li>If <code>/sms/send</code> is rejected, return a body our Apps Script can branch on without scraping prose (<code>number_opted_out</code> vs <code>tcpa_violation</code> vs <code>idempotency_conflict</code> is already useful — please keep it stable).</li>
+    <li>Optional: when Path A sends the booking link, include a one-line “this is not your appointment yet — pick a time on the page” so the customer’s expectations match ours.</li>
+  </ol>
+
+  <h2>9. What we will keep doing on our side</h2>
+  <p>Kai should not have to own these. We will:</p>
+  <ul>
+    <li>Fix the customer <strong>email</strong> so it names the date, time, and address (today it does not).</li>
+    <li>Keep the form’s SMS opt-in copy and STOP language.</li>
+    <li>Keep slot claim + calendar write in Apps Script.</li>
+    <li>Call to confirm the visit once the text/email actually land.</li>
+    <li>Tighten the public form so out-of-area / spam bookings are less likely to hold slots.</li>
+    <li>Keep Noah’s staff alert at 727-902-1986 and lead email at <strong>noah@paintnpete.com</strong> (not the admin Gmail).</li>
+  </ul>
+  <p>We would rather keep Kai on <strong>voice + transactional SMS</strong> than rip the phone off KaiCalls. The bottleneck is not the receptionist. It is that the receptionist’s SMS API will not text a new customer who just booked on our site.</p>
+
+  <h2>10. Success looks like this</h2>
+  <p>A stranger in St. Petersburg, who has never called or texted us:</p>
+  <ol>
+    <li>Opens paintnpete.com/contact at 10:12 PM Saturday.</li>
+    <li>Books Tuesday 4:00 PM.</li>
+    <li>Within seconds, their phone gets a text from the 762 line: thanks, you’re booked Tuesday 4:00 PM, here’s a calendar link, reply STOP to opt out.</li>
+    <li>Noah’s phone gets the staff booking text.</li>
+    <li>Google Calendar shows <code>Estimate — {name}</code> at that address.</li>
+    <li>If they had called Kai instead, they get the link on the call, then the same confirmation after they submit the form — not a second intake, not an urgent “they didn’t book” text, not a calendar event Kai created on its own.</li>
+  </ol>
+  <p>Until step 3 works for website-only customers, the rest of the pipeline is a calendar full of people who never believed they had an appointment.</p>
+
+  <h2>11. Contacts and identifiers (for the KaiCalls account)</h2>
+  <table class="data">
+    <tbody>
+      <tr><td>Company</td><td>Paint'n Pete</td></tr>
+      <tr><td>Owner / operator</td><td>Noah Kanwal</td></tr>
+      <tr><td>Customer phone (published)</td><td>727-902-1986</td></tr>
+      <tr><td>Kai / SMS From</td><td>762-316-2584</td></tr>
+      <tr><td>Booking page</td><td>https://www.paintnpete.com/contact</td></tr>
+      <tr><td>Saved textable</td><td>https://www.kaicalls.com/l/ZRWyz1UI</td></tr>
+      <tr><td>Agent</td><td>Kai · <code>4cf219a6-8468-4f2f-b757-217918365ffd</code></td></tr>
+      <tr><td>Business</td><td><code>db4a5647-08ca-4cb9-b9e6-1bd232a02d75</code></td></tr>
+      <tr><td>SMS send</td><td><code>POST https://www.kaicalls.com/api/v1/sms/send</code></td></tr>
+      <tr><td>Staff / lead mail</td><td>noah@paintnpete.com</td></tr>
+    </tbody>
+  </table>
+  <p>Live voice prompt we want on the agent: <code>backoffice/03-leads/kai-agent-prompt.md</code> in the Paint'n Pete repo (greeting + inbound prompt). Happy to paste it again.</p>
+  <p class="end">Questions on our side: Noah Kanwal, 727-902-1986 / noah@paintnpete.com.</p>
+</body>
+</html>

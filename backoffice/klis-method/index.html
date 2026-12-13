@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KLIS Method — Case Study</title>
+  <title>The Klis Method — Paint'n Pete case study</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,6 +43,7 @@
         linear-gradient(155deg, #0e1626 0%, #121a2b 50%, #0a101c 100%);
       color: #e8edf5;
     }
+    .slide h1, .slide h2 { color: inherit; }
     .slide.on { display: flex; animation: in 0.3s ease; }
     @keyframes in {
       from { opacity: 0; transform: translateY(6px); }
@@ -56,8 +57,7 @@
       font-family: var(--font-d);
       font-weight: 800;
       font-size: 0.9rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+      letter-spacing: 0.12em;
       margin-bottom: 1.25rem;
       color: var(--accent);
     }
@@ -298,6 +298,7 @@
       font-weight: 700;
     }
     .table td:last-child, .table th:last-child { text-align: right; white-space: nowrap; }
+    .table.wrap td:last-child, .table.wrap th:last-child { text-align: left; white-space: normal; }
     .table .money { font-weight: 700; color: var(--accent); }
     .slide.light .table .money { color: var(--accent-ink); }
     .assumptions {
@@ -348,6 +349,16 @@
       z-index: 10;
       color: #c5cedd;
       font-size: 0.76rem;
+      flex-wrap: wrap;
+    }
+    .footer-nav .credit {
+      width: 100%;
+      order: -1;
+      text-align: center;
+      font-size: 0.62rem;
+      letter-spacing: 0.04em;
+      opacity: 0.55;
+      padding-bottom: 0.15rem;
     }
     .footer-nav button {
       font: inherit;
@@ -385,15 +396,28 @@
       .slide.on { display: flex; }
     }
     @media print {
-      body { overflow: visible; background: #fff; }
-      .footer-nav { display: none; }
-      .slide {
-        position: relative;
-        display: flex !important;
-        page-break-after: always;
-        min-height: 100vh;
-        animation: none;
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body, .deck {
+        height: auto !important;
+        overflow: visible !important;
+        background: #0a101c;
       }
+      .footer-nav { display: none !important; }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        inset: auto;
+        width: 13.333in;
+        height: 7.5in;
+        min-height: 7.5in;
+        max-height: 7.5in;
+        page-break-after: always;
+        break-after: page;
+        animation: none !important;
+        overflow: hidden;
+        padding: 0.7in 0.9in 0.65in;
+      }
+      .slide:last-of-type { page-break-after: auto; break-after: auto; }
     }
   </style>
 </head>
@@ -402,311 +426,150 @@
 
     <!-- 0 Cover -->
     <section class="slide on" data-i="0">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Case study</p>
-      <h1>Installing an operating system on a crew business</h1>
-      <p class="lede">How the KLIS Method was applied to a St. Petersburg painting company — what the product is, what got built, and what it returned in time and money.</p>
-      <p class="meta">Subject: residential / light commercial painting · Owner-operator · ~8 jobs / month pilot model</p>
+      <p class="logo">Klis</p>
+      <p class="eyebrow">Case study · Paint'n Pete</p>
+      <h1>What George Bernardich’s Klis Method did for one St. Petersburg painter.</h1>
+      <p class="lede">Klis is George Bernardich’s method — the Deechie Ventures AI Business Implementation Guide. Noah Kanwal installed it at Paint'n Pete. This deck is that case study: what Klis is, what went live in the shop, and the hours it takes off the desk.</p>
+      <p class="meta">Product: Klis Method · George Bernardich · Deechie Ventures. Subject shop: Paint'n Pete, St. Petersburg, FL. Installed from the guide beginning August 2026.</p>
     </section>
 
-    <!-- 1 What is KLIS -->
     <section class="slide light" data-i="1">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">The product</p>
-      <h2>KLIS is a four-layer operating system for service businesses.</h2>
-      <p class="lede">Not a single app. A packaged way to run Knowledge, Leads, Intelligence, and Systems so the owner is not the bottleneck.</p>
-      <div class="klis-row">
-        <div class="klis-pill">
-          <strong>K</strong>
-          <span><b>Knowledge</b> — brand of record, rates, scripts, SOPs in one place</span>
-        </div>
-        <div class="klis-pill">
-          <strong>L</strong>
-          <span><b>Leads</b> — capture, 24/7 answer, book, track in one pipeline</span>
-        </div>
-        <div class="klis-pill">
-          <strong>I</strong>
-          <span><b>Intelligence</b> — estimate desk, proposals, follow-up, bid help</span>
-        </div>
-        <div class="klis-pill">
-          <strong>S</strong>
-          <span><b>Systems</b> — portal, payments, automation, weekly scorecard</span>
-        </div>
-      </div>
+      <p class="logo">Klis</p>
+      <p class="eyebrow">George Bernardich’s method</p>
+      <h2>Painting has no Vagaro. Klis assembles the same office from free parts until paid software is justified.</h2>
+      <p class="lede">From the guide: Jobber, Housecall Pro, and CompanyCam each solve a slice — entry around $39–79/month, useful tiers closer to $200–350. This guide exists to assemble the same system out of free parts. Until revenue justifies buying the software, it does the job for $0.</p>
+      <p class="meta">Standing rule, quoted: AI drafts, you verify. Every price, product spec, scope, and legal or code reference is read by you before it reaches a client, a GC, or a crew. Your name is on the work.</p>
     </section>
 
-    <!-- 2 What’s in the box -->
     <section class="slide light" data-i="2">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">What’s in the box</p>
-      <h2>Concrete deliverables — not a binder of advice.</h2>
+      <p class="logo">Klis</p>
+      <p class="eyebrow">Three layers — from the guide</p>
+      <h2>What you already own. Free tools. Where work comes from.</h2>
       <div class="product-grid">
         <div class="product-card">
-          <h3>Config spine</h3>
-          <p>Verified business profile + folder map so AI, website, phone agent, and proposals pull the same facts.</p>
+          <h3>Layer 1 — Already owned</h3>
+          <p>paintnpete.com, the portfolio site, Google Business Profile, 15 years and 300+ completed projects, 21 Google reviews (14 when the guide was installed), and a client list going back years. Fastest wins come from using these harder, not buying something new.</p>
         </div>
         <div class="product-card">
-          <h3>Lead machine</h3>
-          <p>AI phone agent (rules + booking), web form → sheet, auto-ack, staff alerts.</p>
+          <h3>Layer 2 — Free tools</h3>
+          <p>Claude and ChatGPT for writing and scoping. Google Sheets for costing and tracking. Forms, Canva, Make.com (or the equivalent), Perplexity, Cursor, Gmail, Calendar. Guide line: total monthly AI cost $0.</p>
         </div>
         <div class="product-card">
-          <h3>Estimate workstation</h3>
-          <p>On-site drawer: photos, measurements, service catalog, residential &amp; commercial proposal templates, rate sheets.</p>
+          <h3>Layer 3 — Where work comes from</h3>
+          <p>Google Business Profile and local search, Instagram and TikTok, past clients and referrals, designers and architects, GCs and property managers, commercial bid portals.</p>
         </div>
         <div class="product-card">
-          <h3>Client portal</h3>
-          <p>Job link → view proposal → accept → Stripe deposit → messages → receipt.</p>
-        </div>
-        <div class="product-card">
-          <h3>Automation layer</h3>
-          <p>Apps Script workflows: lead intake, estimate reminders (day 3/8/21), review asks, digests.</p>
-        </div>
-        <div class="product-card">
-          <h3>Ops HQ + money</h3>
-          <p>Internal dashboard, job-level P&amp;L ledger, Monday scorecard, content rhythm.</p>
+          <h3>How to use it</h3>
+          <p>Read Section 1 once. Treat Sections 2 through 9 as reference — open the one you need on the day you need it.</p>
         </div>
       </div>
     </section>
 
-    <!-- 3 How work flows -->
-    <section class="slide" data-i="3">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">How a job moves</p>
-      <h2>One path from ring to deposit.</h2>
-      <p class="lede">KLIS wires the steps that used to live in the owner’s head into a single flow.</p>
-      <div class="flow">
-        <span>Call / form</span><i>→</i>
-        <span>AI books walkthrough</span><i>→</i>
-        <span>Estimate desk</span><i>→</i>
-        <span>Portal proposal</span><i>→</i>
-        <span>Reminders</span><i>→</i>
-        <span>Accept + deposit</span><i>→</i>
-        <span>Job ledger</span><i>→</i>
-        <span>Review ask</span>
-      </div>
-      <div class="grid3" style="margin-top: 2rem;">
+    <section class="slide light" data-i="3">
+      <p class="logo">Klis</p>
+      <p class="eyebrow">What is in the guide</p>
+      <h2>Nine working sections. Not a slogan.</h2>
+      <table class="table wrap">
+        <thead>
+          <tr><th></th><th>Section in the document</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2</td><td>Estimating &amp; proposal engine — brief first, then itemized proposal, exclusions, photo-to-scope, job costing. The AI writes the document; you produce the number.</td></tr>
+          <tr><td>3</td><td>Lead capture, response &amp; follow-up — five-minute reply, four standard responses, three-touch sequence (day 3 / 8 / 21).</td></tr>
+          <tr><td>4</td><td>Getting found — review engine (called the highest-return fix), Google Business Profile, job-photo content, website pages.</td></tr>
+          <tr><td>5</td><td>Commercial growth playbook — capabilities packet, GC/PM outreach, bid reading aid.</td></tr>
+          <tr><td>6</td><td>Crew, SOPs &amp; hiring — standards out of the owner’s head, English and Spanish.</td></tr>
+          <tr><td>7</td><td>Automation that runs while you are on a ladder — form, booking, job complete, proposal follow-up.</td></tr>
+          <tr><td>8</td><td>Client journey — inquiry to referral, with the points marked where automation carries the load.</td></tr>
+          <tr><td>9</td><td>Daily 10 minutes, Monday 30, monthly 60. Four numbers: inquiries, proposals, jobs won, reviews earned.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide" data-i="4">
+      <p class="logo">Klis</p>
+      <p class="eyebrow">The shop</p>
+      <h2>Noah Kanwal installed Klis at Paint'n Pete.</h2>
+      <p class="lede">Owner-operator, about 15 years in the trade, 300+ completed projects, St. Petersburg. In August 2026 he built his back office from George Bernardich’s guide.</p>
+      <p class="meta">Hours and monthly counts on the next slides match the September 11 field report: 8 jobs, 40 inquiries, 12 proposals. Hours are modeled; they were not timed. This deck does not convert them to dollars.</p>
+    </section>
+
+    <section class="slide" data-i="5">
+      <p class="logo">Klis</p>
+      <p class="eyebrow">Value in this shop</p>
+      <p class="big-num">458 hrs<small>A year of desk time</small></p>
+      <p class="lede">Modeled, not stopwatched. Klis alone: proposals, replies, intake, Monday batch. One calendar: 12 months, 52 weeks. That is 8.8 hours a week (458 ÷ 52, to one decimal). Shop extras (Kai, portal, HQ) are counted separately in the field report, not here.</p>
+      <div class="grid3" style="margin-top: 1.5rem;">
         <div class="stat">
-          <div class="n">Owner on site</div>
-          <p>Measures and prices in the drawer — not later at a desk.</p>
+          <div class="n">8.8 hrs/wk</div>
+          <p>458 ÷ 52, to one decimal. Real month: 8 jobs, 40 inquiries, 12 proposals</p>
         </div>
         <div class="stat">
-          <div class="n">System overnight</div>
-          <p>Follow-ups and review requests fire without manual chasing.</p>
+          <div class="n">4 jobs</div>
+          <p>Extra closes a year from speed-to-lead and day 3 / 8 / 21. Revenue, not hours. Not in the 458.</p>
         </div>
         <div class="stat">
-          <div class="n">Money tied to job</div>
-          <p>Charged, collected, fees, and costs land on the same job record.</p>
+          <div class="n">2/3</div>
+          <p>Close rate: 8 of 12 proposals become jobs. All 8 jobs come out of proposals.</p>
         </div>
       </div>
     </section>
 
-    <!-- 4 Subject -->
-    <section class="slide light" data-i="4">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">The pilot subject</p>
-      <h2>Owner-run painting company. Strong craft. Thin ops.</h2>
-      <div class="split">
-        <div class="panel before">
-          <h3>Starting point</h3>
-          <ul>
-            <li>300+ projects of experience; reviews lagging job volume</li>
-            <li>Missed / delayed calls while on ladders</li>
-            <li>Proposals written by hand, hours each</li>
-            <li>Deposits chased by text; money not per-job</li>
-            <li>Brand facts scattered across brain, site, and chats</li>
-          </ul>
-        </div>
-        <div class="panel after">
-          <h3>Why this pilot</h3>
-          <ul>
-            <li>Classic home-service bottleneck: owner = sales + ops</li>
-            <li>Enough volume to measure (~8 jobs / month model)</li>
-            <li>Needed residential + commercial path</li>
-            <li>Willing to run Sheets + portal stack (low tool cost)</li>
-          </ul>
-        </div>
-      </div>
-      <p class="meta">Pilot brand name withheld from product branding on purpose — KLIS is the system; the painter is the proof.</p>
-    </section>
-
-    <!-- 5 K install -->
-    <section class="slide light" data-i="5">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Install · Knowledge</p>
-      <h2>One source of truth the whole stack reads.</h2>
-      <div class="split">
-        <div class="panel before">
-          <h3>Before</h3>
-          <ul>
-            <li>Rewrite bios and rates from memory</li>
-            <li>Phone agent, site, and proposals disagree</li>
-          </ul>
-        </div>
-        <div class="panel after">
-          <h3>What KLIS installed</h3>
-          <ul class="stack-list">
-            <li>Business profile config (legal name, services, facts)</li>
-            <li>Numbered back-office map (foundation → portal)</li>
-            <li>Same facts fed to AI agent, proposals, HQ</li>
-          </ul>
-        </div>
-      </div>
-      <div class="save-bar">
-        <span class="amt">~$10k / yr</span>
-        <span class="note">~2 hrs/week of rewrite tax × $100/hr — plus fewer wrong facts on bids</span>
-      </div>
-    </section>
-
-    <!-- 6 L install -->
     <section class="slide light" data-i="6">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Install · Leads</p>
-      <h2>The phone and the form became a machine.</h2>
-      <div class="split">
-        <div class="panel before">
-          <h3>Before</h3>
-          <ul>
-            <li>After-hours = voicemail graveyard</li>
-            <li>15–30 min chase per inquiry</li>
-          </ul>
-        </div>
-        <div class="panel after">
-          <h3>What KLIS installed</h3>
-          <ul class="stack-list">
-            <li>AI phone agent with booking rules + business knowledge</li>
-            <li>Web form → Google Sheet lead row</li>
-            <li>Auto acknowledgment + staff alert path</li>
-            <li>Shared booking link for human and AI</li>
-          </ul>
-        </div>
-      </div>
-      <div class="save-bar">
-        <span class="amt">~$43k / yr</span>
-        <span class="note">~156 hrs admin + modeled ~1 recovered job/mo from speed-to-lead</span>
-      </div>
+      <p class="logo">Klis</p>
+      <p class="eyebrow">How the hours are built</p>
+      <h2>Each line is a Klis practice that is live in this shop.</h2>
+      <table class="table">
+        <thead>
+          <tr><th>From the guide</th><th>Math</th><th>Annual</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Estimating — not a Sunday-night rewrite</td><td>2 hrs saved × 12 proposals/mo × 12</td><td class="money">288 hrs</td></tr>
+          <tr><td>Five-minute replies, four standard texts</td><td>10 min saved × 40 inquiries/mo × 12</td><td class="money">80 hrs</td></tr>
+          <tr><td>Automation — form, log, ack while on a ladder</td><td>5 min saved × 40 inquiries/mo × 12</td><td class="money">40 hrs</td></tr>
+          <tr><td>Monday content batch (Section 9)</td><td>1 hr × 50 weeks</td><td class="money">50 hrs</td></tr>
+          <tr><td>Follow-up recovers quiet quotes</td><td>Kept as jobs, not hours</td><td class="money">4 jobs / yr</td></tr>
+          <tr><td>Free parts instead of the paid stack</td><td>Jobber-class software not bought</td><td class="money">Cost avoided</td></tr>
+        </tbody>
+      </table>
+      <p class="assumptions">288 + 80 + 40 + 50 = 458. Weekly is that total ÷ 52, shown as 8.8 (one decimal). 8 jobs, 40 inquiries, and 12 proposals a month are real counts. Monday is 50 weeks — two weeks with no batch — so that line is not 1 × 52. The 2 hours per proposal is before-and-after judgment, not a stopwatch — if it is wrong, 458 moves with it. Walkthrough-to-sent in hours is not logged. All 40 inquiries get same-day acknowledgment (Kai takes most of the line; about 10% book with Noah directly). Hours and recovered jobs are not double-counted. Shop extras are not in this table.</p>
     </section>
 
-    <!-- 7 I install -->
     <section class="slide light" data-i="7">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Install · Intelligence</p>
-      <h2>Estimate at the house. Follow up without thinking.</h2>
-      <div class="split">
-        <div class="panel before">
-          <h3>Before</h3>
-          <ul>
-            <li>2–4 hrs per proposal at the desk</li>
-            <li>Inconsistent pricing; commercial = blank page</li>
-            <li>Quotes sent once, then silence</li>
-          </ul>
-        </div>
-        <div class="panel after">
-          <h3>What KLIS installed</h3>
-          <ul class="stack-list">
-            <li>Estimate drawer: catalog, measurements, photos</li>
-            <li>Residential + commercial proposal templates</li>
-            <li>Separate commercial rate sheet (market-based defaults)</li>
-            <li>Day 3 / 8 / 21 reminder automation</li>
-            <li>Post-job review request workflow</li>
-          </ul>
-        </div>
-      </div>
-      <div class="save-bar">
-        <span class="amt">~$66k / yr</span>
-        <span class="note">Estimating time (~$39k) + follow-up / review recovery (~$27k) in the pilot model</span>
-      </div>
-    </section>
-
-    <!-- 8 S install -->
-    <section class="slide light" data-i="8">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Install · Systems</p>
-      <h2>Portal, money, automation, weekly rhythm.</h2>
-      <div class="split">
-        <div class="panel before">
-          <h3>Before</h3>
-          <ul>
-            <li>Deposit chase by text thread</li>
-            <li>No per-job P&amp;L; tool sprawl</li>
-          </ul>
-        </div>
-        <div class="panel after">
-          <h3>What KLIS installed</h3>
-          <ul class="stack-list">
-            <li>Client portal (view / accept / pay / message)</li>
-            <li>Stripe deposits + webhook → job ledger</li>
-            <li>Apps Script: intake, reminders, reviews, digests</li>
-            <li>Internal HQ: doors, estimate tools, job money</li>
-            <li>Monday scorecard + content cadence</li>
-          </ul>
-        </div>
-      </div>
-      <div class="save-bar">
-        <span class="amt">~$20k / yr</span>
-        <span class="note">Deposit/admin hours + weekly ops rhythm + avoided automation SaaS tiers</span>
-      </div>
-    </section>
-
-    <!-- 9 Results -->
-    <section class="slide" data-i="9">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Results · pilot model</p>
-      <p class="big-num">~$118k<small>Conservative annual value</small></p>
-      <p class="lede">~850 owner hours returned · ~$85k time value · ~$54k recovered / protected revenue (gross). Combined ~$118k after trimming overlap.</p>
-      <table class="table">
+      <p class="logo">Klis</p>
+      <p class="eyebrow">Installed vs still open</p>
+      <h2>Built from the guide. A few items remain blocked, as they were in the document.</h2>
+      <table class="table wrap">
         <thead>
-          <tr><th>Layer</th><th>Installed</th><th>Annual</th></tr>
+          <tr><th>Guide</th><th>In Noah’s shop</th></tr>
         </thead>
         <tbody>
-          <tr><td>Knowledge</td><td>Config + back-office spine</td><td class="money">$10.4k</td></tr>
-          <tr><td>Leads</td><td>AI phone + form pipeline</td><td class="money">$42.6k</td></tr>
-          <tr><td>Intelligence</td><td>Estimate desk + follow-up</td><td class="money">$66.0k</td></tr>
-          <tr><td>Systems</td><td>Portal + Script + rhythm</td><td class="money">$20.2k</td></tr>
+          <tr><td>2 Estimating</td><td>Brief, proposal templates, and the on-site drawer — live. Photo-to-scope written, not in use. Last-three-jobs costing not backfilled; rates still feed the drawer.</td></tr>
+          <tr><td>3 Leads</td><td>Standard replies, 3 / 8 / 21 follow-up, form → sheet — live. 40 inquiries/mo; 8 of 12 proposals close.</td></tr>
+          <tr><td>4 Getting found</td><td>21 Google reviews, up from 14. New jobs get the ask. Cold backlog did not convert. GBP pack written, not pasted. Content engine in use.</td></tr>
+          <tr><td>5 Commercial</td><td>Capabilities packet written. Share of revenue unchanged. Work here is still half referral, half Nextdoor and the Google ad — not designers or GCs.</td></tr>
+          <tr><td>6 Crew</td><td>Three core SOPs written in English and Spanish — not in the daily path yet. Spanish still needs a fluent read.</td></tr>
+          <tr><td>7 Automation</td><td>Live on Apps Script (the guide specified Make.com). Form, daily, and Monday triggers installed.</td></tr>
+          <tr><td>9 Rhythm</td><td>Calendar blocks written. The four metrics are the ones the guide said to track.</td></tr>
         </tbody>
       </table>
-      <p class="assumptions">Assumptions: 8 jobs/mo · $4,500 avg · 40 inquiries/mo · 12 proposals/mo · $100/hr. Replace with measured close-rate lift after 90 days.</p>
     </section>
 
-    <!-- 10 Stack table -->
-    <section class="slide light" data-i="10">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Tech under the method</p>
-      <h2>Cheap to run. Designed to be owned.</h2>
-      <table class="table">
-        <thead>
-          <tr><th>Piece</th><th>Role in KLIS</th><th>Cost posture</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Business config + folders</td><td>Knowledge spine</td><td class="money">Owned</td></tr>
-          <tr><td>AI phone agent</td><td>Leads 24/7</td><td class="money">Subscription</td></tr>
-          <tr><td>Google Sheets + Apps Script</td><td>Pipeline + automation</td><td class="money">~$0 incr.</td></tr>
-          <tr><td>Estimate HQ (web)</td><td>Intelligence workstation</td><td class="money">Static host</td></tr>
-          <tr><td>Client portal + Stripe</td><td>Accept + collect</td><td class="money">Host + fees</td></tr>
-          <tr><td>Scorecard / routines</td><td>Systems rhythm</td><td class="money">Owned</td></tr>
-        </tbody>
-      </table>
-      <p class="assumptions">KLIS prefers owned docs + Script over stacking another $200/mo SaaS for every workflow.</p>
-    </section>
-
-    <!-- 11 Close -->
-    <section class="slide" data-i="11">
-      <p class="logo">KLIS</p>
-      <p class="eyebrow">Takeaway</p>
-      <h1>The product is the operating system. The pilot proved it runs.</h1>
-      <ul class="cta-list">
-        <li><strong>What you buy:</strong> K + L + I + S installed and wired end-to-end</li>
-        <li><strong>What you get:</strong> same-day quotes, always-on leads, deposits without chase, job-level money</li>
-        <li><strong>What to measure next:</strong> close-rate lift and review rate over 90 days</li>
-      </ul>
-      <p class="lede" style="margin-top: 1.75rem;">The KLIS Method — case study</p>
+    <section class="slide" data-i="8">
+      <p class="logo">Klis</p>
+      <p class="eyebrow">Close — from the document</p>
+      <h1>Now go back to the ladder.</h1>
+      <p class="lede">Claude and ChatGPT write proposals, scopes, SOPs, and content. The spreadsheet tells you what you actually made. Automation keeps things from falling through while you work. Google Business Profile and reviews bring the next client. You focus on the last ten percent — the part nobody else finishes.</p>
+      <p class="meta">Klis Method by George Bernardich · Deechie Ventures. Case study: Paint'n Pete, St. Petersburg.</p>
     </section>
   </div>
 
   <nav class="footer-nav" aria-label="Deck controls">
     <button type="button" id="prev" disabled>← Prev</button>
     <div class="dots" id="dots" aria-hidden="true"></div>
-    <span id="pos">1 / 12</span>
+    <span id="pos">1 / 9</span>
     <button type="button" id="next">Next →</button>
+    <span class="credit">Klis Method by George Bernardich · case study: Paint'n Pete</span>
   </nav>
 
   <script>

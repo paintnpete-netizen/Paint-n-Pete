@@ -975,7 +975,14 @@
   }
 
   function portalResultMessage(job, data) {
+    var hours = job.created && job.sent
+      ? Math.round(((job.sent - job.created) / 3600000) * 10) / 10
+      : null;
     var msg = "Submitted to portal.\n\n" + (data.portal_url || "");
+    if (hours != null) {
+      msg += "\n\nWalkthrough-to-sent: " + hours + " hour" + (hours === 1 ? "" : "s")
+        + " (folder opened → submit). Write that on the scorecard.";
+    }
     if (data.sms_sent) {
       msg += "\n\nInvite text sent to " + (job.clientPhone || "client") + ".";
     } else if (data.sms_error) {
@@ -1021,6 +1028,7 @@
       job.status = "portal-published";
       job.portalUrl = result.data.portal_url;
       job.letter = letter;
+      job.sent = Date.now();
       return saveJob(job).then(function () {
         return { job: job, data: result.data };
       });

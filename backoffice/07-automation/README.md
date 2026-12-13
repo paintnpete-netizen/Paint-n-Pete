@@ -28,8 +28,9 @@ matters — the first one is the one that costs real money when it fails.
 still posts to Netlify Forms. Netlify emails `noah@paintnpete.com` and also
 POSTs to the Apps Script web app. `doPost` writes a Leads row (`source=website`),
 sends the customer an acknowledgment, and alerts `noah@paintnpete.com`.
-Estimate times are exclusive: a booked 3:30–6:30 weekday slot is written to
-the `Bookings` tab and Google Calendar, then hidden on the contact form.
+Estimate times are exclusive: a booked weekday 3:30–6:30 PM slot or Saturday
+10:00 AM–3:30 PM slot is written to the `Bookings` tab and Google Calendar,
+then hidden on the contact form.
 
 If a Code.gs change ships, republish the web app as a **new version** or Netlify
 keeps hitting the old copy. Slot hiding also needs that new version. Secret

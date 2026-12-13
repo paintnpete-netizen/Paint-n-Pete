@@ -6,6 +6,8 @@ otherwise.
 
 | File | Purpose |
 |---|---|
+| `pipeline-brief-for-kaicalls.md` | Shareable pipeline brief for the KaiCalls owner |
+| `PaintnPete-pipeline-brief-for-KaiCalls.pdf` | Same brief as a PDF to send |
 | `kai-setup.md` | Configuring the KaiCalls phone secretary |
 | `standard-responses.md` | Four replies — 2, 3, 4 now feed Kai's script |
 | `follow-up-sequence.md` | Day 3 / 8 / 21 emails |

@@ -66,10 +66,58 @@ const TABS = {
   bookings: "Bookings"
 };
 
-const SLOT_TIMES = [
+const WEEKDAY_SLOT_TIMES = [
   "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM"
 ];
+const SATURDAY_SLOT_TIMES = [
+  "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
+  "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM",
+  "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM"
+];
+const SLOT_TIMES = WEEKDAY_SLOT_TIMES.concat(SATURDAY_SLOT_TIMES);
 const SLOT_MINUTES = 30;
+// 2026-11-09: www.paintnpete.com moved to Connor's v2 app. Keep this script
+// and the Sheet, but do not let the old website claim Calendar slots.
+const SLOTS_FROZEN = true;
+// Calendar closed through October. First bookable: Monday of the week of Nov 1
+// (Nov 1 2026 is a Sunday, so that Monday is Nov 2). Harmless after that date.
+const EARLIEST_ESTIMATE_DATE = "2026-11-02";
+
+function slotsFrozen_() {
+  if (SLOTS_FROZEN) return true;
+  try {
+    return PropertiesService.getScriptProperties().getProperty("SLOTS_FROZEN") === "1";
+  } catch (err) {
+    return false;
+  }
+}
+
+/** Old contact form hides times that appear in `taken`. When frozen, mark
+ *  every bookable slot taken so that form cannot offer a hold. */
+function frozenTakenSlots_() {
+  const out = [];
+  const start = new Date();
+  start.setHours(12, 0, 0, 0);
+  for (let d = 0; d < 90; d++) {
+    const day = new Date(start.getTime() + d * 86400000);
+    const dateStr = dateKey_(day);
+    const times = slotTimesForDate_(dateStr);
+    for (let t = 0; t < times.length; t++) {
+      out.push({ date: dateStr, time: times[t] });
+    }
+  }
+  return out;
+}
+
+function slotTimesForDate_(dateStr) {
+  const noon = slotDate_(dateStr, "12:00 PM");
+  if (!noon) return [];
+  if (String(dateStr || "").trim() < EARLIEST_ESTIMATE_DATE) return [];
+  const dow = noon.getDay();
+  if (dow === 0) return [];
+  if (dow === 6) return SATURDAY_SLOT_TIMES;
+  return WEEKDAY_SLOT_TIMES;
+}
 
 /**
  * Leads tab columns, 1-based, matching 03-leads/leads-tracker.csv.
@@ -133,6 +181,9 @@ function onFormSubmit(e) {
 function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.action === "slots") {
+      if (slotsFrozen_()) {
+        return jsonResponse_({ v: 2, taken: frozenTakenSlots_(), frozen: true, bookable: false });
+      }
       return jsonResponse_({ v: 2, taken: listTakenSlots_() });
     }
     return textResponse_("ok");
@@ -162,10 +213,16 @@ function doPost(e) {
     }
 
     if (payload.action === "slots") {
+      if (slotsFrozen_()) {
+        return jsonResponse_({ v: 2, taken: frozenTakenSlots_(), frozen: true, bookable: false });
+      }
       return jsonResponse_({ v: 2, taken: listTakenSlots_() });
     }
 
     if (payload.action === "claim") {
+      if (slotsFrozen_()) {
+        return jsonResponse_({ v: 2, ok: false, frozen: true, taken: true });
+      }
       const ok = claimConsultSlot_(payload);
       return jsonResponse_({ v: 2, ok: ok, taken: !ok });
     }
@@ -208,7 +265,7 @@ function doPost(e) {
     row[LEAD.notes - 1] = webNotes_(d);
 
     var claimed = false;
-    if (d.date && d.time) {
+    if (d.date && d.time && !slotsFrozen_()) {
       claimed = claimConsultSlot_({
         date: d.date,
         time: d.time,
@@ -224,6 +281,10 @@ function doPost(e) {
         row[LEAD.notes - 1] = (row[LEAD.notes - 1] ? row[LEAD.notes - 1] + " — " : "") +
           "Requested time was already taken. Rebook them.";
       }
+    } else if (d.date && d.time && slotsFrozen_()) {
+      row[LEAD.status - 1] = "new";
+      row[LEAD.notes - 1] = (row[LEAD.notes - 1] ? row[LEAD.notes - 1] + " — " : "") +
+        "Legacy slot claim frozen after v2 cutover. Rebook on the new site.";
     }
 
     // Website bookings always get the confirmation text. The live form
@@ -233,7 +294,7 @@ function doPost(e) {
     saveAndAnnounceLead_(row, {
       smsOptIn: true,
       idempotencyKey: bookingSmsIdempotency_(d),
-      booking: d.date && d.time
+      booking: claimed
         ? { date: d.date, time: d.time, address: d.address }
         : null
     });
@@ -1038,11 +1099,12 @@ function listTakenSlots_() {
     const evStart = ev.getStartTime();
     const evEnd = ev.getEndTime();
     const day = dateKey_(evStart);
-    for (let s = 0; s < SLOT_TIMES.length; s++) {
-      const slotStart = slotDate_(day, SLOT_TIMES[s]);
+    const dayTimes = slotTimesForDate_(day);
+    for (let s = 0; s < dayTimes.length; s++) {
+      const slotStart = slotDate_(day, dayTimes[s]);
       if (!slotStart) continue;
       const slotEnd = new Date(slotStart.getTime() + SLOT_MINUTES * 60 * 1000);
-      if (evStart < slotEnd && evEnd > slotStart) mark(day, SLOT_TIMES[s]);
+      if (evStart < slotEnd && evEnd > slotStart) mark(day, dayTimes[s]);
     }
   }
 
@@ -1113,18 +1175,19 @@ function clearEstimateBookings_() {
 }
 
 /**
- * Holds a weekday 3:30–6:30 slot. Returns true if this person has the slot
- * (already or newly). Returns false if someone else already has it.
+ * Holds a weekday 3:30–6:30 or Saturday 10:00–3:30 slot. Returns true if this
+ * person has the slot (already or newly). Returns false if someone else already
+ * has it, or if the day/time is not bookable.
  */
 function claimConsultSlot_(who) {
+  if (slotsFrozen_()) return false;
   who = who || {};
   const dateStr = String(who.date || "").trim();
   const timeStr = normTime_(who.time);
-  if (!dateStr || SLOT_TIMES.indexOf(timeStr) === -1) return false;
+  const allowed = slotTimesForDate_(dateStr);
+  if (!dateStr || allowed.indexOf(timeStr) === -1) return false;
   const when = slotDate_(dateStr, timeStr);
   if (!when) return false;
-  const dow = when.getDay();
-  if (dow === 0 || dow === 6) return false;
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);

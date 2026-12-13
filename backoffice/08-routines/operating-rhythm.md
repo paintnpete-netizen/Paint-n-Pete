@@ -86,6 +86,9 @@ Tag the neighborhood. Don't write anything new — that's Monday's job.
 2. SCORECARD (5 min)
    Four numbers into the Scorecard tab: inquiries, proposals sent,
    jobs won, reviews earned. The close rate calculates itself.
+   Fifth number, in hours: median walkthrough-to-sent. The drawer
+   prints this on submit (folder opened → portal submit). Do not
+   substitute the 2-hour desk-time model for this clock.
 
 3. REVIEWS (5 min)
    Current count vs last month. Work the next batch from the backlog

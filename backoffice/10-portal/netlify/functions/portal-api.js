@@ -249,9 +249,74 @@ exports.handler = async (event) => {
     return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: "forbidden" }) };
   }
 
+  if (action === "portal_publish" && result.data && result.data.ok) {
+    const notify = await deliverPublishedInvite_(body.job || {}, result.data);
+    result.data.sms_sent = notify.sms_sent;
+    result.data.sms_error = notify.sms_error;
+    result.data.email_sent = notify.email_sent;
+    result.data.email_error = notify.email_error;
+  }
+
   return {
     statusCode: 200,
     headers,
     body: JSON.stringify(result.data),
   };
 };
+
+async function deliverPublishedInvite_(job, published) {
+  const secret = process.env.HQ_PORTAL_INVITE_SECRET || "";
+  const endpoint =
+    process.env.HQ_PORTAL_INVITE_URL ||
+    "https://www.paintnpete.com/.netlify/functions/hq-portal-invite";
+  if (secret.length < 32) {
+    return {
+      sms_sent: false,
+      sms_error: "invite text is not configured",
+      email_sent: false,
+      email_error: "invite email is not configured",
+    };
+  }
+  try {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl
+      ? setTimeout(function () {
+          try {
+            ctrl.abort();
+          } catch (err) {}
+        }, 12000)
+      : null;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-hq-invite-secret": secret,
+      },
+      body: JSON.stringify({
+        job_number: published.job_number,
+        portal_url: published.portal_url,
+        client: job.client,
+        phone: job.phone,
+        email: job.email,
+      }),
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (timer) clearTimeout(timer);
+    const data = await res.json().catch(function () {
+      return {};
+    });
+    return {
+      sms_sent: data.sms_sent === true,
+      sms_error: data.sms_sent === true ? null : data.sms_error || "invite text was not sent",
+      email_sent: data.email_sent === true,
+      email_error: data.email_sent === true ? null : data.email_error || "invite email was not sent",
+    };
+  } catch (err) {
+    return {
+      sms_sent: false,
+      sms_error: "invite text could not be sent",
+      email_sent: false,
+      email_error: "invite email could not be sent",
+    };
+  }
+}

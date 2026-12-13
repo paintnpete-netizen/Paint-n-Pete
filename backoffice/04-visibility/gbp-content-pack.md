@@ -38,8 +38,9 @@ those and it can trip a suspension.
 ## 2. Categories
 
 Primary: **Painter**
-Secondary: **Painting**, **House painter**, **Cabinet painting** (add only the
-ones Google offers in your dashboard; do not force irrelevant ones).
+Secondary: **Painting**, **Commercial painter**, **Cabinet painting** (add only the
+ones Google offers in your dashboard; do not force irrelevant ones). Avoid
+**House painter** if a commercial/residential painter category is available.
 
 ---
 

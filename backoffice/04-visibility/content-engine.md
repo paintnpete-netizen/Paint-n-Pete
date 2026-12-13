@@ -68,8 +68,8 @@ Pick roughly 8–12 per post, weighted toward the local and specific ones.
 `#Gulfport` `#TierraVerde` `#StPeteBeach` `#PinellasCounty` `#TampaBay`
 
 **Trade**
-`#housepainter` `#painting contractor` (no space — `#paintingcontractor`)
-`#residentialpainting` `#interiorpainting` `#exteriorpainting`
+`#paintingcontractor` `#residentialpainting` `#commercialpainting`
+`#interiorpainting` `#exteriorpainting`
 `#cabinetpainting` `#cabinetrefinishing` `#finefinishes` `#surfaceprep`
 `#drywallrepair`
 

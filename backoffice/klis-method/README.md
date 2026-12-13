@@ -1,15 +1,16 @@
-# KLIS Method — Case Study
+# Klis Method — case study deck
 
-Standalone case study for **The KLIS Method** (not Paint'n Pete HQ).
+**Klis Method is George Bernardich’s** (Deechie Ventures). This file is a case study of Paint'n Pete installing it.
 
-Covers: what the product is, what’s in the box, how a job flows, what was installed on the pilot, and modeled results.
+Source for what Klis is: the AI Business Implementation Guide pasted Aug 19, 2026.
+
+Hours: **458 a year** is the sum (288 + 80 + 40 + 50). Weekly is that total ÷ 52, shown as 8.8 (one decimal). Same model in the deck and the September 11 field report. Monday batch is 50 weeks, not 52.
 
 ## Open
 
 ```bash
 open /Users/noahkanwal/Projects/paint-n-pete/backoffice/klis-method/index.html
+open /Users/noahkanwal/Projects/paint-n-pete/backoffice/klis-method/field-report.html
 ```
 
-Or `python3 -m http.server 8765` in this folder → http://127.0.0.1:8765/
-
-← → / Space to advance.
+Deck: ← → / Space to advance.

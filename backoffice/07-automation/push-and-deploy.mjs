@@ -119,7 +119,7 @@ async function bumpDeployments(token) {
     {
       method: "POST",
       body: JSON.stringify({
-        description: "staff booking SMS — " + new Date().toISOString().slice(0, 10),
+        description: "earliest estimate 2026-11-02 — " + new Date().toISOString().slice(0, 10),
       }),
     }
   );
